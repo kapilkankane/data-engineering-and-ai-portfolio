@@ -10,3 +10,30 @@ Install the Apache Spark POD
 k apply -f spark/pod_spark.yaml
 Now it is time to check the status of the Pod by running the following command.
 k get po
+Just in this case please delete the pod:
+k delete po spark
+Now it is time to run a command inside the spark container of this Pod. The command exec is told to provide access to the container called spark (-c). With -- we execute a command, in this example we just echo a message.
+k exec spark -c spark  -- echo "Hello from inside the container"
+The following command submits the SparkPi sample application to the cluster. SparkPi computes Pi and the more iterations you run, the more precise it gets:
+k exec spark -c spark -- ./bin/spark-submit \
+--master k8s://http://127.0.0.1:8001 \
+--deploy-mode cluster \
+--name spark-pi \
+--class org.apache.spark.examples.SparkPi \
+--conf spark.executor.instances=1 \
+--conf spark.kubernetes.container.image=romeokienzler/spark-py:3.1.2 \
+--conf spark.kubernetes.executor.request.cores=0.2 \
+--conf spark.kubernetes.executor.limit.cores=0.3 \
+--conf spark.kubernetes.driver.request.cores=0.2 \
+--conf spark.kubernetes.driver.limit.cores=0.3 \
+--conf spark.driver.memory=512m \
+--conf spark.kubernetes.namespace=${my_namespace} \
+local:///opt/spark/examples/jars/spark-examples_2.12-3.1.2.jar \
+10
+To see at least one executor, run the below-mentioned command while the other terminal is still executing spark-submit command
+kubectl get po
+Replace the ID in the Spark-pi-ID-driver with the one which is created by you. For example: if your pod is spark-pi-6f62d17a800beb3e-driver then replace ID with 6f62d17a800beb3e
+kubectl logs spark-pi-01240ca261ab2f5b-driver |grep "Job 0 finished:"
+If you are interested in knowing what value for Pi the application came up with just issue:
+kubectl logs spark-pi-01240ca261ab2f5b-driver |grep "Pi is roughly "
+
