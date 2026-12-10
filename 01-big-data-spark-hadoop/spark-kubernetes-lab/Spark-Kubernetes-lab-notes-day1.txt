@@ -1,0 +1,12 @@
+Please enter the following command in the terminal to get the latest code.
+git clone https://github.com/ibm-developer-skills-network/fgskh-new_horizons.git
+Change the directory to the downloaded code.
+cd fgskh-new_horizons
+Add an alias to kubectl. This will help you just type k instead of kubectl.
+alias k='kubectl'
+Save the current namespace in an environment variable that will be used later
+my_namespace=$(kubectl config view --minify -o jsonpath='{..namespace}')
+Install the Apache Spark POD
+k apply -f spark/pod_spark.yaml
+Now it is time to check the status of the Pod by running the following command.
+k get po
